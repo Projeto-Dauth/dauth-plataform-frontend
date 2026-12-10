@@ -63,17 +63,20 @@ function getPeriodRange(preset) {
   if (preset === 'todos' || preset === 'personalizado') return { from: null, to: null }
 
   const today = new Date()
-  const to = toLocalDateStr(today)
 
+  // O fim do período não é "hoje": a data da comanda vem do agendamento, que pode ser futuro na mesma semana/mês.
   if (preset === 'semana') {
     const day = today.getDay()
     const monday = new Date(today)
     monday.setDate(today.getDate() - ((day + 6) % 7))
-    return { from: toLocalDateStr(monday), to }
+    const sunday = new Date(monday)
+    sunday.setDate(monday.getDate() + 6)
+    return { from: toLocalDateStr(monday), to: toLocalDateStr(sunday) }
   }
 
   const start = new Date(today.getFullYear(), today.getMonth(), 1)
-  return { from: toLocalDateStr(start), to }
+  const end = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+  return { from: toLocalDateStr(start), to: toLocalDateStr(end) }
 }
 
 export const PAY_METHODS = [

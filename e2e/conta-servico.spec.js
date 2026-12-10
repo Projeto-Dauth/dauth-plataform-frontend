@@ -6,7 +6,7 @@ import { createBookingSalon } from './support/bookingSalon.js'
 import prisma from './support/db.js'
 
 // Conta de serviço (role Servico): o notebook que fica aberto no salão. Criada pelo Admin com telefone de DDD (00),
-// acessa Agenda, Caixa, Clientes e Serviços (ligados/desligados na ficha), nunca o que é de Admin. Admin sempre total.
+// acessa Agenda, Caixa, Usuários e Serviços (ligados/desligados na ficha), nunca o que é de Admin. Admin sempre total.
 
 test.beforeEach(async ({ page }) => {
   await loginAs(page, SEED_USERS.owner)
@@ -30,7 +30,7 @@ async function serviceSession(browser, account) {
   return p
 }
 
-test('Admin cria a conta de serviço pela tela; ela entra com o (00) e vê só Agenda, Clientes, Serviços e Caixa', async ({ page, browser }) => {
+test('Admin cria a conta de serviço pela tela; ela entra com o (00) e vê só Agenda, Usuários, Serviços e Caixa', async ({ page, browser }) => {
   const s = await createBookingSalon(page)
   const phone = servicePhone()
 
@@ -49,7 +49,7 @@ test('Admin cria a conta de serviço pela tela; ela entra com o (00) e vê só A
   await notebook.getByRole('button', { name: `Entrar em ${s.salon.name}` }).click()
   await expect(notebook).toHaveURL(new RegExp(`/${s.salon.slug}/admin$`))
 
-  for (const name of ['Agenda', 'Agendamentos', 'Clientes', 'Serviços', 'Caixa']) {
+  for (const name of ['Agenda', 'Agendamentos', 'Usuários', 'Serviços', 'Caixa']) {
     await expect(notebook.getByRole('link', { name, exact: true }).or(notebook.getByRole('button', { name, exact: true })).first(), name).toBeVisible()
   }
   for (const name of ['Dashboard', 'Comissões', 'Mensalistas', 'Configurações', 'Convidar profissional']) {
